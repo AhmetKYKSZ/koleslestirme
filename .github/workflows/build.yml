@@ -37,14 +37,12 @@ jobs:
           shutil.copytree(src, dst, dirs_exist_ok=True)
           print("Kopyalandi:", src, "->", dst)
 
-      - name: vgamepad import testi
-        run: python -c "import vgamepad; print('vgamepad OK')"
-
       - name: EXE olustur
-        run: >
-          pyinstaller --onefile --noconsole
-          --collect-all vgamepad --collect-all pygame
-          --name KolEslestirici kol_eslestirici.py
+        shell: pwsh
+        run: |
+          $p = python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
+          Get-ChildItem -Recurse "$p\vgamepad" -Filter *.dll | Select-Object -ExpandProperty FullName
+          pyinstaller --onefile --noconsole --collect-all pygame --hidden-import vgamepad --hidden-import vgamepad.win.virtual_gamepad --add-data "$p\vgamepad;vgamepad" --name KolEslestirici kol_eslestirici.py
 
       - uses: actions/upload-artifact@v4
         with:
