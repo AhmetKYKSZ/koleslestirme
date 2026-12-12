@@ -16,8 +16,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Kütüphaneleri kur
-        run: pip install pygame vgamepad pynput pyinstaller
+      - name: Kütüphaneleri kur (vgamepad hariç)
+        run: pip install pygame pynput pyinstaller
+
+      - name: vgamepad dosyalarını kopyala (surucu kurulumunu atla)
+        shell: python
+        run: |
+          import io, json, os, shutil, sysconfig, tarfile, urllib.request
+          info = json.load(urllib.request.urlopen("https://pypi.org/pypi/vgamepad/0.2.0/json"))
+          url = [f["url"] for f in info["urls"] if f["filename"].endswith(".tar.gz")][0]
+          data = urllib.request.urlopen(url).read()
+          tarfile.open(fileobj=io.BytesIO(data)).extractall("vg_src")
+          src = None
+          for root, dirs, files in os.walk("vg_src"):
+              if os.path.basename(root) == "vgamepad" and "__init__.py" in files:
+                  src = root
+                  break
+          assert src, "vgamepad klasoru bulunamadi"
+          dst = os.path.join(sysconfig.get_paths()["purelib"], "vgamepad")
+          shutil.copytree(src, dst, dirs_exist_ok=True)
+          print("Kopyalandi:", src, "->", dst)
+
+      - name: vgamepad import testi
+        run: python -c "import vgamepad; print('vgamepad OK')"
 
       - name: EXE olustur
         run: >
