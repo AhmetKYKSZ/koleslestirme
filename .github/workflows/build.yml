@@ -1,0 +1,30 @@
+name: EXE Derle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kütüphaneleri kur
+        run: pip install pygame vgamepad pynput pyinstaller
+
+      - name: EXE olustur
+        run: >
+          pyinstaller --onefile --noconsole
+          --collect-all vgamepad --collect-all pygame
+          --name KolEslestirici kol_eslestirici.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KolEslestirici
+          path: dist/KolEslestirici.exe
